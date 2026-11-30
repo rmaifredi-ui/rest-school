@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!--
+  Simulazione restG4: raggi X da 5.9 keV (Mn K-alpha, sorgente Fe-55)
+  sparati da dentro il gas verso il basso (-z).
+
+  Lancio:   restG4 xrays_tpc.rml
+  Output:   xrays_tpc.root
+-->
+
+<!-- Sezione 1: il run (diventa il file .root di output) -->
+<TRestRun name="XrayTPC" title="Fe-55 X-rays in a simple Ar TPC" verboseLevel="info">
+    <parameter name="experimentName" value="RESTtutorial"/>
+    <parameter name="runType" value="simulation"/>
+    <parameter name="runNumber" value="1"/>
+    <parameter name="runTag" value="Xrays"/>
+    <parameter name="runDescription" value="5.9 keV gammas, point source, Ar 1 atm"/>
+    <parameter name="user" value="${USER}"/>
+    <parameter name="outputFileName" value="xrays_tpc.root"/>
+    <parameter name="overwrite" value="on"/>
+</TRestRun>
+
+<!-- Sezione 2: configurazione Geant4 (geometria, generatore, detector) -->
+<TRestGeant4Metadata name="xrays" title="5.9 keV X-rays in Ar" verboseLevel="essential">
+
+    <parameter name="gdmlFile" value="xrays_tpc.gdml"/>
+    <parameter name="seed" value="17022"/>
+    <parameter name="nEvents" value="10000"/>
+    <parameter name="subEventTimeDelay" value="100" units="us"/>
+
+    <!-- Gun: punto fisso vicino al top del gas (gas va da z=-50 a z=+50 mm) -->
+    <generator type="point" position="(0,0,45)" units="mm">
+        <source particle="gamma">
+            <energy type="mono" energy="5.9" units="keV"/>
+            <angular type="flux" direction="(0,0,-1)"/>
+        </source>
+    </generator>
+
+    <!-- Solo il gas è sensibile: si salvano gli eventi con deposito in [0,10] keV -->
+    <detector>
+        <parameter name="energyRange" value="(0,10)" units="keV"/>
+        <volume name="gas" sensitive="true" maxStepSize="0.1mm"/>
+    </detector>
+
+</TRestGeant4Metadata>
+
+<!-- Sezione 3: fisica. Livermore = EM a bassa energia, con fluorescenza atomica -->
+<TRestGeant4PhysicsLists name="physics" title="Low energy EM physics" verboseLevel="warning">
+    <parameter name="cutForGamma" value="1" units="um"/>
+    <parameter name="cutForElectron" value="1" units="um"/>
+    <parameter name="cutForPositron" value="1" units="mm"/>
+    <parameter name="minEnergyRangeProductionCuts" value="100" units="eV"/>
+    <parameter name="maxEnergyRangeProductionCuts" value="1" units="GeV"/>
+
+    <physicsList name="G4EmLivermorePhysics"/>
+    <physicsList name="G4DecayPhysics"/>
+</TRestGeant4PhysicsLists>

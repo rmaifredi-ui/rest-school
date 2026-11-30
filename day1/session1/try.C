@@ -27,8 +27,7 @@ void calibrate() {
 
     // 1. Load the data and keep only central events (r < 10 mm)
     RDataFrame df("AnalysisTree", "../../data/R01855/R01855_0*root");
-    auto df_filtered = df.Define("radius", "sqrt(hitsAna_xMean*hitsAna_xMean + hitsAna_yMean*hitsAna_yMean)")
-                         .Filter("radius < 10");
+    auto df_filtered = df.Define("radius", "sqrt(hitsAna_xMean*hitsAna_xMean + hitsAna_yMean*hitsAna_yMean)").Filter("radius < 10");
 
     // 2. Energy histogram (model: name, title, nbins, xmin, xmax)
     auto h1 = df_filtered.Histo1D({"h", "...", 250, 0, 10000}, "tckAna_MaxTrackEnergy");

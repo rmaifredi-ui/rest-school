@@ -1,0 +1,27 @@
+# Visualizzazione Qt/OpenGL della TPC semplificata (xrays_tpc.gdml)
+# Uso, dal prompt della GUI Qt:   /control/execute visQt.mac
+
+/vis/open OGL
+/vis/viewer/set/autoRefresh false
+
+# Disegna la geometria
+/vis/drawVolume
+
+# Mondo invisibile, rame semitrasparente, gas in azzurro
+/vis/geometry/set/visibility World 0 false
+/vis/geometry/set/colour VesselVolume 0 0.85 0.5 0.2 0.25
+/vis/geometry/set/colour CapVolume    0 0.85 0.5 0.2 0.25
+/vis/geometry/set/colour GasVolume    0 0.3 0.6 1.0 0.5
+/vis/viewer/set/style surface
+/vis/viewer/set/hiddenMarker true
+
+# Punto di vista e assi (5 cm) per orientarsi
+/vis/viewer/set/viewpointThetaPhi 60 30 deg
+/vis/scene/add/axes 0 0 0 5 cm
+
+# Traiettorie: si accumulano gli eventi lanciati con /run/beamOn
+/vis/scene/add/trajectories smooth
+/vis/scene/endOfEventAction accumulate
+
+/vis/viewer/set/autoRefresh true
+/vis/viewer/flush

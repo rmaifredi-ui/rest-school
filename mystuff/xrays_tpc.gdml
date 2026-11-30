@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TPC semplificata, geometria "piatta": tutti i volumi sono figli diretti del mondo,
+  così REST li registra con il nome del physvol ("gas", "vessel", "capTop", "capBottom")
+  senza prefissi di percorso.
+
+    - mondo: aria, cubo di 40 cm
+    - gas: argon a 1 atm, cilindro R = 50 mm, L = 100 mm (z da -50 a +50 mm)
+    - vessel: parete laterale di rame, tubo R = 50-55 mm, L = 110 mm
+    - capTop / capBottom: tappi di rame spessi 5 mm (z da 50 a 55 e da -55 a -50 mm)
+
+  Nota: in GDML il parametro z del tube è la lunghezza TOTALE.
+-->
+<gdml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="http://service-spi.web.cern.ch/service-spi/app/releases/GDML/schema/gdml.xsd">
+
+  <define>
+    <position name="capTopPos"    x="0" y="0" z="52.5"  unit="mm"/>
+    <position name="capBottomPos" x="0" y="0" z="-52.5" unit="mm"/>
+  </define>
+
+  <!-- Materiali NIST di Geant4: non serve definirli -->
+  <materials/>
+
+  <solids>
+    <box  name="WorldSolid"  x="400" y="400" z="400" lunit="mm"/>
+    <tube name="GasSolid"    rmin="0"  rmax="50" z="100" deltaphi="360" aunit="deg" lunit="mm"/>
+    <tube name="VesselSolid" rmin="50" rmax="55" z="110" deltaphi="360" aunit="deg" lunit="mm"/>
+    <tube name="CapSolid"    rmin="0"  rmax="50" z="5"   deltaphi="360" aunit="deg" lunit="mm"/>
+  </solids>
+
+  <structure>
+    <volume name="GasVolume">
+      <materialref ref="G4_Ar"/>
+      <solidref ref="GasSolid"/>
+    </volume>
+
+    <volume name="VesselVolume">
+      <materialref ref="G4_Cu"/>
+      <solidref ref="VesselSolid"/>
+    </volume>
+
+    <volume name="CapVolume">
+      <materialref ref="G4_Cu"/>
+      <solidref ref="CapSolid"/>
+    </volume>
+
+    <volume name="World">
+      <materialref ref="G4_AIR"/>
+      <solidref ref="WorldSolid"/>
+
+      <physvol name="gas">
+        <volumeref ref="GasVolume"/>
+      </physvol>
+
+      <physvol name="vessel">
+        <volumeref ref="VesselVolume"/>
+      </physvol>
+
+      <physvol name="capTop">
+        <volumeref ref="CapVolume"/>
+        <positionref ref="capTopPos"/>
+      </physvol>
+
+      <physvol name="capBottom">
+        <volumeref ref="CapVolume"/>
+        <positionref ref="capBottomPos"/>
+      </physvol>
+    </volume>
+  </structure>
+
+  <setup name="Default" version="1.0">
+    <world ref="World"/>
+  </setup>
+</gdml>
